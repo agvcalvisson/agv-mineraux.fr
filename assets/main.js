@@ -4,7 +4,7 @@
 {
   const config = {
     // Adresse fournie par Formspree (voir le guide, étape « Formulaire de contact »)
-    contact: "https://formspree.io/f/VOTRE_ID_FORMSPREE",
+    contact: "https://formspree.io/f/xqpbqbja",
     // Adresse fournie par Brevo (voir le guide, étape « Newsletter »)
     newsletter: "https://VOTRE_FORMULAIRE.sibforms.com/serve/VOTRE_CODE"
   };
