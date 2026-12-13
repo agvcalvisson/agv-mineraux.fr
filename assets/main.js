@@ -6,7 +6,7 @@
     // Adresse fournie par Formspree (voir le guide, étape « Formulaire de contact »)
     contact: "https://formspree.io/f/xqpbqbja",
     // Adresse fournie par Brevo (voir le guide, étape « Newsletter »)
-    newsletter: "https://VOTRE_FORMULAIRE.sibforms.com/serve/VOTRE_CODE"
+    newsletter: "https://bae53134.sibforms.com/serve/MUIFAM1HQxWsGu4wXC4vIjhuoLl6ZaRX3mj-h6eAvCrsuCdHwDJ0RfMDnYi9jLM1oa5O_71k4GT35VKDsNp_gc-CSXRb4zaJaI5dgsjcBSmsjh4yuKGbDW4oF5UI7AAydrf6rfTj6gyTzZsXFZICli_NOZPl4cySgvfhavDbItH2zCuHSEucReA9Wz_vh3y-bOMmzVLivJSdQV89tw=="
   };
 
   // 1. Menu mobile
