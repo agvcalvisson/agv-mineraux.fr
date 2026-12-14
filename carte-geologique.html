@@ -50,6 +50,12 @@
     #geo-legende-contenu img{max-width:none}
     .geo-pop iframe{width:300px;height:220px;border:0;display:block}
     .geo-pop p{margin:8px 0 0;font-size:13px}
+    .geo-pastille{display:inline-block;width:16px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,.25);flex:none;vertical-align:-3px;margin-right:8px}
+    .geo-fiche strong{font-size:16px}.geo-fiche p{margin:6px 0 0;font-size:14px;color:var(--encre)}
+    .geo-src{color:var(--gris)}
+    .geo-liste{list-style:none;margin:0;padding:0;columns:2 340px;column-gap:28px}
+    .geo-liste li{display:flex;gap:4px;align-items:baseline;break-inside:avoid;padding:6px 0;border-bottom:1px solid var(--trait);font-size:14px}
+    .geo-liste li strong{min-width:4.5em;margin-right:6px}
   </style>
   <div class="geo-bar">
     <button class="btn" type="button" id="geo-vaunage">Centrer sur la Vaunage</button>
@@ -58,68 +64,19 @@
     <span class="geo-scale" id="geo-echelle" aria-live="polite"></span>
   </div>
   <div id="geomap" role="region" aria-label="Carte géologique interactive"></div>
-  <p class="geo-scale" style="margin-top:10px">Astuce : cliquez sur la carte pour afficher les informations du BRGM sur la formation à cet endroit.</p>
+  <p class="geo-scale" style="margin-top:10px">Astuce : autour de la Vaunage (zone encadrée en pointillés), cliquez sur la carte pour connaître la formation géologique à cet endroit.</p>
   <details class="geo-legend" id="geo-legende" data-nofallback>
-    <summary>Légende de la carte affichée</summary>
+    <summary>Légende : formations visibles à l'écran</summary>
     <div id="geo-legende-contenu"></div>
   </details>
   <div class="geo-notes">
     <div><h3>Deux niveaux de détail</h3><p>Vue d'ensemble : carte géologique de la France au 1/1 000 000. En zoomant, la carte bascule automatiquement sur les cartes géologiques harmonisées au 1/50 000.</p></div>
-    <div><h3>Légendes et notices</h3><p>Pour connaître le nom et l'âge d'une formation, consultez la légende et la notice de la feuille concernée sur <a href="https://infoterre.brgm.fr/" rel="noopener">InfoTerre</a>, le portail du BRGM.</p></div>
+    <div><h3>Légende et identification</h3><p>Autour de la Vaunage, cliquez sur une zone ou ouvrez la légende pour connaître les formations. Ailleurs en France, consultez la légende et la notice de la feuille sur <a href="https://infoterre.brgm.fr/" rel="noopener">InfoTerre</a>, le portail du BRGM.</p></div>
     <div><h3>À lire avant d'aller sur le terrain</h3><p>Ces cartes servent à comprendre la géologie d'un secteur, pas à localiser précisément une roche sur une parcelle. Respectez les propriétés privées et les sites protégés.</p></div>
   </div>
-  <p class="muted" style="font-size:13px;margin-top:20px">Cartes géologiques © BRGM (Licence Ouverte) · Fond de carte © contributeurs OpenStreetMap.</p>
+  <p class="muted" style="font-size:13px;margin-top:20px">Cartes géologiques et BD Charm-50 (Gard) © BRGM, Licence Ouverte · Fond de carte © contributeurs OpenStreetMap.</p>
 </div></section>
-<script>{
-  const el = document.getElementById('geomap');
-  if (!window.L) { el.innerHTML = '<p style="padding:24px">La carte n\'a pas pu se charger. Rechargez la page ou consultez directement <a href="https://infoterre.brgm.fr/">InfoTerre</a>.</p>'; }
-  else {
-    const VAUNAGE = [43.7858, 4.1927];
-    const map = L.map(el, { scrollWheelZoom: false, minZoom: 5, maxZoom: 16 }).setView(VAUNAGE, 12);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; contributeurs OpenStreetMap' }).addTo(map);
-    const wms = 'https://geoservices.brgm.fr/geologie';
-    const opts = { format: 'image/png', transparent: true, version: '1.3.0', attribution: 'Cartes géologiques &copy; BRGM', opacity: .75 };
-    const geol1M = L.tileLayer.wms(wms, Object.assign({ layers: 'SCAN_F_GEOL1M', maxZoom: 10 }, opts));
-    const geol50 = L.tileLayer.wms(wms, Object.assign({ layers: 'SCAN_H_GEOL50', minZoom: 11 }, opts));
-    geol1M.addTo(map); geol50.addTo(map);
-    const label = document.getElementById('geo-echelle');
-    const upd = () => { label.textContent = map.getZoom() >= 11 ? 'Carte affichée : 1/50 000 (BRGM)' : 'Carte affichée : France au 1/1 000 000 (BRGM). Zoomez pour plus de détail.'; };
-    map.on('zoomend', upd); upd();
-    map.on('click', () => map.scrollWheelZoom.enable());
-    map.on('mouseout', () => map.scrollWheelZoom.disable());
-    document.getElementById('geo-opacite').addEventListener('input', e => { const v = e.target.value / 100; geol1M.setOpacity(v); geol50.setOpacity(v); });
-    const current = () => map.getZoom() >= 11 ? 'SCAN_H_GEOL50' : 'SCAN_F_GEOL1M';
-    const infoterre = '<a href="https://infoterre.brgm.fr/" target="_blank" rel="noopener">InfoTerre</a>';
-    const box = document.getElementById('geo-legende-contenu');
-    const legend = () => {
-      const layer = current();
-      box.innerHTML = '';
-      const im = new Image();
-      im.alt = 'Légende de la carte géologique (' + layer + ')';
-      im.onerror = () => { box.innerHTML = '<p class="muted">Le service du BRGM ne fournit pas de légende image pour cette carte. Consultez la légende et la notice de la feuille sur ' + infoterre + '.</p>'; };
-      im.src = wms + '?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetLegendGraphic&FORMAT=image/png&SLD_VERSION=1.1.0&LAYER=' + layer;
-      box.appendChild(im);
-      const p = document.createElement('p'); p.className = 'muted'; p.style.fontSize = '13px';
-      p.innerHTML = 'Légendes détaillées et notices : ' + infoterre + '.'; box.appendChild(p);
-    };
-    const det = document.getElementById('geo-legende');
-    det.addEventListener('toggle', () => { if (det.open) legend(); });
-    map.on('zoomend', () => { if (det.open) legend(); });
-    map.on('click', e => {
-      const layer = current(), size = map.getSize(), b = map.getBounds();
-      const sw = L.CRS.EPSG3857.project(b.getSouthWest()), ne = L.CRS.EPSG3857.project(b.getNorthEast());
-      const pt = map.latLngToContainerPoint(e.latlng);
-      const url = wms + '?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=' + layer + '&QUERY_LAYERS=' + layer +
-        '&STYLES=&CRS=EPSG:3857&BBOX=' + [sw.x, sw.y, ne.x, ne.y].join(',') + '&WIDTH=' + size.x + '&HEIGHT=' + size.y +
-        '&I=' + Math.round(pt.x) + '&J=' + Math.round(pt.y) + '&INFO_FORMAT=text/html&FEATURE_COUNT=1';
-      L.popup({ maxWidth: 320, className: 'geo-pop' }).setLatLng(e.latlng)
-        .setContent('<iframe title="Informations BRGM" src="' + url + '"></iframe><p>Données BRGM. Si la fiche est vide, consultez ' + infoterre + '.</p>')
-        .openOn(map);
-    });
-    document.getElementById('geo-vaunage').addEventListener('click', () => map.setView(VAUNAGE, 12));
-    document.getElementById('geo-france').addEventListener('click', () => map.setView([46.6, 2.4], 6));
-  }
-}</script>
+<script src="assets/carte-geologique.js"></script>
 </main>
 <section class="newsletter" aria-labelledby="nl-titre">
   <div class="wrap">
