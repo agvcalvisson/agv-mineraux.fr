@@ -51,6 +51,61 @@
   </div>
   <figure><div class="photo"><img src="assets/img/bourse-stand-daniel.jpg" data-wix="5bfbb1_42a44232bf0441dda6df98273b233463~mv2.jpg" alt="Le stand de Daniel Beyssier lors de la première édition" loading="lazy" decoding="async"></div><figcaption>Le stand de notre président lors de la 1re édition</figcaption></figure>
 </div></section>
+<section class="section" id="acces"><div class="wrap">
+  <style>
+    .acces{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
+    @media (max-width:820px){.acces{grid-template-columns:minmax(0,1fr)}}
+    .map{aspect-ratio:4/3;border-radius:var(--rayon);background:var(--calcaire);display:grid;place-items:center;text-align:center;padding:24px;overflow:hidden}
+    .map iframe{width:100%;height:100%;border:0}
+    .map p{font-size:14px;color:var(--gris);max-width:40ch;margin:12px auto 0}
+    .parkings{list-style:none;padding:0;margin:0 0 24px}
+    .parkings li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--trait)}
+    .parkings span{color:var(--gris);white-space:nowrap}
+    .faq details{border-bottom:1px solid var(--trait);padding:4px 0}
+    .faq summary{cursor:pointer;font-weight:600;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+    .faq summary::after{content:"+";color:var(--ocre-fonce);font-size:22px;line-height:1}
+    .faq details[open] summary::after{content:"–"}
+    .faq details p{margin:0 0 16px;color:var(--gris)}
+  </style>
+  <h2>Venir à la bourse</h2>
+  <p class="lead" style="margin-bottom:28px">Foyer de Calvisson, Place Georges Méjean, 30420 Calvisson.</p>
+  <div class="acces">
+    <div>
+      <div class="map" id="carte">
+        <div>
+          <button class="btn" type="button" id="carte-btn">Afficher la carte</button>
+          <p>La carte est fournie par Google Maps, qui peut déposer des cookies une fois la carte affichée.</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
+        <a class="btn ghost" style="color:var(--encre)" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Foyer+de+Calvisson%2C+Place+Georges+M%C3%A9jean%2C+30420+Calvisson">Itinéraire Google Maps</a>
+        <a class="btn ghost" style="color:var(--encre)" rel="noopener" href="https://waze.com/ul?q=Foyer+de+Calvisson%2C+Place+Georges+M%C3%A9jean%2C+30420+Calvisson&amp;navigate=yes">Itinéraire Waze</a>
+      </div>
+    </div>
+    <div>
+      <h3>En voiture : où se garer</h3>
+      <ul class="parkings">
+        <li>Parking de la place de Calvisson <span>3 min à pied</span></li>
+        <li>Parking du cimetière <span>5 min à pied</span></li>
+        <li>Parking du collège <span>7 min à pied</span></li>
+      </ul>
+      <h3>En bus</h3>
+      <p>La ligne 141 du réseau liO (Nîmes – Calvisson – Sommières) dessert Calvisson tous les jours, week-end compris. Arrêt : place Général de Gaulle.</p>
+      <p><a href="https://www.lio-occitanie.fr/horaires-et-plans/" rel="noopener">Consulter les horaires de la ligne 141</a> (onglet Gard).</p>
+    </div>
+  </div>
+</div></section>
+<section class="section alt faq" id="faq"><div class="wrap" style="max-width:860px">
+  <h2>Questions fréquentes</h2>
+  <details><summary>Comment payer l'entrée ?</summary><p>Par carte bancaire ou en espèces.</p></details>
+  <details><summary>Faut-il prévoir des espèces pour les achats ?</summary><p>Oui, il faut prévoir des espèces pour vos achats auprès des exposants.</p></details>
+  <details><summary>Comment participer à la tombola ?</summary><p>La tombola est gratuite : il suffit de remplir votre ticket d'entrée avec vos nom, prénom et numéro de téléphone.</p></details>
+  <details><summary>Puis-je faire identifier un minéral ou un fossile ?</summary><p>Oui. Présentez-vous à l'accueil ou au stand de Daniel Beyssier, président de l'association.</p></details>
+  <details><summary>Le lieu est-il accessible aux personnes à mobilité réduite ?</summary><p>Oui, le foyer de Calvisson est accessible aux personnes à mobilité réduite.</p></details>
+  <details><summary>Les animaux sont-ils acceptés ?</summary><p>Non, les animaux ne sont pas acceptés.</p></details>
+  <details><summary>Une autre question ?</summary><p><a href="contact.html">Écrivez-nous</a> ou appelez le 06 62 24 87 88.</p></details>
+</div></section>
+<script>{const b=document.getElementById('carte-btn');if(b)b.addEventListener('click',()=>{const c=document.getElementById('carte');c.style.padding='0';c.innerHTML='<iframe title="Carte du foyer de Calvisson" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Foyer+de+Calvisson%2C+Place+Georges+M%C3%A9jean%2C+30420+Calvisson&amp;z=16&amp;output=embed"></iframe>';})}</script>
 <section class="section"><div class="wrap"><div class="event">
   <div class="flyer"><img src="assets/img/flyer-bourse.jpg" alt="Affiche de la bourse aux minéraux, fossiles et météorites de Calvisson" width="424" height="600" loading="lazy" decoding="async"></div>
   <div>
