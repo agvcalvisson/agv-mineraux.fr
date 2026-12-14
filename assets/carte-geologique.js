@@ -1,7 +1,7 @@
 /* Carte géologique interactive — Association Géologique de la Vaunage
    Fond : OpenStreetMap. Cartes : BRGM (service WMS).
-   Identification et légende : BD Charm-50 du Gard (© BRGM, Licence Ouverte),
-   dossier assets/data/gard/ (formations.json, cases.json, contour.json et une case par 0,25°) */
+   Identification et légende : BD Charm-50 (© BRGM, Licence Ouverte),
+   dossier assets/data/geol/ (préparé par build/geodata.py : formations.json, cases.json, contour.json, une case par 0,25°) */
 {
   const el = document.getElementById('geomap');
   const infoterre = '<a href="https://infoterre.brgm.fr/" target="_blank" rel="noopener">InfoTerre</a>';
@@ -29,9 +29,9 @@
     document.getElementById('geo-vaunage').addEventListener('click', () => map.setView(VAUNAGE, 12));
     document.getElementById('geo-france').addEventListener('click', () => map.setView([46.6, 2.4], 6));
 
-    // Données vectorielles du Gard (BD Charm-50, © BRGM) : identification au clic + légende
+    // Données vectorielles (BD Charm-50, © BRGM) : identification au clic + légende
     // Découpées en cases de 0,25° chargées seulement quand on les regarde.
-    const DATA = 'assets/data/gard/', CELL = 0.25, ZMIN = 10;
+    const DATA = 'assets/data/geol/', CELL = 0.25, ZMIN = 10;
     const box = document.getElementById('geo-legende-contenu');
     const det = document.getElementById('geo-legende');
     const hidden = { stroke: false, fill: true, fillOpacity: 0 };
@@ -55,7 +55,7 @@
 
     const legend = () => {
       if (!table) { box.innerHTML = '<p class="muted">Chargement de la légende…</p>'; return; }
-      if (map.getZoom() < ZMIN) { box.innerHTML = '<p class="muted">Zoomez sur la carte (échelle d\'une commune) pour afficher la légende des formations du Gard.</p>'; return; }
+      if (map.getZoom() < ZMIN) { box.innerHTML = '<p class="muted">Zoomez sur la carte (échelle d\'une commune) pour afficher la légende des formations.</p>'; return; }
       const view = map.getBounds(), seen = new Map();
       layer.eachLayer(l => {
         if (!view.intersects(l.getBounds())) return;
@@ -64,7 +64,7 @@
       });
       if (!seen.size) {
         box.innerHTML = pending.size ? '<p class="muted">Chargement des formations…</p>' :
-          '<p class="muted">La légende détaillée est disponible pour le Gard (contour en pointillés). Ailleurs, consultez la légende de la feuille sur ' + infoterre + '.</p>';
+          '<p class="muted">La légende détaillée est disponible dans la zone couverte (contour en pointillés). Ailleurs, consultez la légende de la feuille sur ' + infoterre + '.</p>';
         return;
       }
       const rows = [...seen.values()].sort((a, b) => a.n.localeCompare(b.n, 'fr', { numeric: true }));
@@ -81,13 +81,16 @@
           if (loaded.has(k) || pending.has(k) || !CELLS.has(k)) continue;
           pending.add(k);
           fetch(DATA + k + '.json').then(r => r.ok ? r.json() : null).then(fc => {
-            if (fc) layer.addData({ type: 'FeatureCollection', features: fc.features.filter(f => !ids.has(f.id) && ids.add(f.id)) });
+            if (fc) layer.addData({ type: 'FeatureCollection', features: fc.f.filter(r => !ids.has(r[1]) && ids.add(r[1])).map(decode) });
             loaded.add(k);
           }).catch(() => {}).finally(() => { pending.delete(k); if (det.open) legend(); });
         }
       }
     };
     let CELLS = new Set();
+    // Format compact : coordonnées entières (1e-5 degré) codées en écarts successifs
+    const ring = a => { const out = []; let x = 0, y = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; out.push([x / 1e5, y / 1e5]); } return out; };
+    const decode = r => ({ type: 'Feature', id: r[1], properties: { f: r[0] }, geometry: { type: 'MultiPolygon', coordinates: r[2].map(p => p.map(ring)) } });
 
     Promise.all([fetch(DATA + 'formations.json').then(r => r.json()), fetch(DATA + 'cases.json').then(r => r.json()), fetch(DATA + 'contour.json').then(r => r.json())])
       .then(([t, cases, contour]) => {
@@ -102,8 +105,8 @@
     map.on('popupclose', () => { if (selected) { selected.setStyle(hidden); selected = null; } });
     map.on('click', ev => {
       const msg = map.getZoom() < ZMIN
-        ? 'Zoomez sur la carte (échelle d\'une commune) pour identifier les formations du Gard.'
-        : 'L\'identification des formations est disponible pour le Gard (contour en pointillés). Ailleurs, consultez ' + infoterre + '.';
+        ? 'Zoomez sur la carte (échelle d\'une commune) pour identifier les formations.'
+        : 'L\'identification des formations est disponible dans la zone couverte (contour en pointillés). Ailleurs, consultez ' + infoterre + '.';
       L.popup({ maxWidth: 300, className: 'geo-pop' }).setLatLng(ev.latlng).setContent('<p style="margin:0">' + msg + '</p>').openOn(map);
     });
   }
